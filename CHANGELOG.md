@@ -1,0 +1,47 @@
+# Changelog
+
+## Unreleased
+
+- Added project guidelines in `AGENTS.md`.
+- Reorganized the app into `src/app`, `src/components`, and `src/lib`.
+- Moved Zod schemas into `src/lib/validations`.
+- Converted the initial Supabase schema into a timestamped migration.
+- Tightened route handler validation and Supabase error handling.
+- Added Supabase auth callback handling for email confirmation links.
+- Added clean development scripts and troubleshooting notes for corrupted `.next` cache.
+- Added Supabase table grants for `authenticated` and `service_role` roles.
+- Added friendly OpenAI quota handling and a document analysis retry action.
+- Added `OPENAI_ANALYSIS_MODE=mock` for local testing without OpenAI API credits.
+- Added OpenRouter as an alternate OpenAI-compatible analysis provider.
+- Auto-select OpenRouter when `OPENROUTER_API_KEY` exists and `AI_PROVIDER` is not set.
+- Hardened OpenRouter response parsing and switched OpenRouter analysis requests to structured JSON schema output.
+- Added graceful Supabase configuration missing states for upload and document API routes.
+- Added AI analysis timeout and smaller free-model prompts to reduce OpenRouter 504 failures.
+- Added deterministic metadata extraction for period, consorcio name, payable total, and partial-rubric warnings.
+- Added optional mock fallback for OpenRouter timeouts and switched examples away from the automatic free router.
+- Hardened the MVP flow audit with explicit user filters on analysis reads/deletes, generic API errors for failed writes, client-safe API response parsing, PDF size validation, and abortable AI timeouts.
+- Added `analysis_attempts` tracking for provider/model/token/cost/duration/failure metadata, explicit extraction statuses, and transactional analysis replacement to avoid visible partial results after failed persistence.
+- Added deterministic consistency validation between detected total and category sums, including stored discrepancy percentage and high-severity UI warnings above 15%.
+- Reworked consistency validation to derive category totals from classified items, persist coverage and unexplained amount, label partial/incomplete analyses, and downgrade small OCR/parsing differences to low-severity alerts.
+- Prevented over-coverage results from being labeled complete, filtered total lines and duplicate rows out of mock extraction, and suppressed zero-amount parsing-difference alerts.
+- Added ranked total amount candidates, persisted candidate confidence/source data, debug-mode candidate display, and a high-severity possible-total-extraction alert when the selected total is far from classified rubrics.
+- Added total comparability validation so rubric/unit/coupon totals are not used for coverage and suspicious totals render as non-comparable instead of producing inflated coverage percentages.
+- Added `npm run build:check` using a separate `.next-build` directory so production checks can run while `next dev` keeps using `.next`.
+- Added AI payload trimming, timeout metadata, Spanish timeout handling, PDF/raw-text hashing, user-scoped analysis cache, and cache-hit analysis attempts.
+- Added per-page PDF text extraction, page metadata storage, and relevance-based analysis page selection to fill `MAX_ANALYSIS_CHARS` with stronger pages instead of the first raw-text slice.
+- Hardened AI JSON normalization so categories/items with null amounts are omitted before Zod validation and OpenAI uses structured JSON schema output.
+- Improved analysis text preparation by compacting high-score pages into relevant line blocks with per-page budgets, page summary headers, selected-char logs, and explicit cache/provider decision logs.
+- Split detected totals into general expenses, unit payment, and coupon/payment totals; coverage now only uses reliable general expense totals and debug mode shows candidate type, page, and nearby text.
+- Fixed dense PDF page compaction so pages with very long extracted lines keep useful rubric text instead of only a page header.
+- Bumped the analysis prompt/cache version so PDFs analyzed before the dense-page compaction fix are not reused from cache.
+- Rebalanced long-PDF page selection toward detailed expense line items, added line-type debug counters, and mark sparse AI extractions from amount-dense PDFs as partial/low-confidence.
+- Added deterministic expense amount-line extraction before AI, sending the top candidate lines plus separate total candidates so the model classifies expenses instead of rediscovering them from long PDF text.
+- Refactored AI item extraction to classify `candidate_id`s only; backend now maps amounts from deterministic candidates, discards unknown IDs, calculates category totals, and generates summaries without AI-provided item amounts.
+- Hardened deterministic expense amount parsing to reject plain numeric IDs, overlong contaminated lines, and implausibly large non-extraordinary line items; invalid totals are also removed from backend summaries.
+- Fixed amount-only expense rows by pairing standalone amount lines with nearby provider/concept descriptions, preserving real vendor rows that mention invoice vencimientos.
+- Filtered structural subtotal/section aggregate rows from deterministic candidates and deduplicated repeated PDF text by normalized description plus amount.
+- Added deterministic vendor classification rules for PRENAVL, EDENOR, AYSA, LIMPIOMAX, and ADMINISTRACION AJK so known vendors bypass AI and are logged separately from AI classifications.
+- Expanded deterministic item classification rules, preserved vendor/source names in descriptions, added duplicate detection before category totals, and persisted debug item-quality counts.
+- Improved candidate description recovery so nearby vendor lines take priority over generic amount lines, and filtered large payroll/bookkeeping aggregate rows.
+- Hardened candidate filtering against cover/coupon budget lines and nearby subtotal/total-rubro contexts, including OCR-split bookkeeping aggregate text.
+- Added deterministic filters for related amounts in the same invoice context, keeping saldo-abonado amounts over larger invoice totals and cuota amounts over full presupuestos when both appear.
